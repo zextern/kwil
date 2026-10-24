@@ -1,0 +1,92 @@
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class SettingsService extends ChangeNotifier {
+  SettingsService(this._prefs);
+  final SharedPreferences _prefs;
+
+  String get theme => _prefs.getString('theme') ?? 'kwil_dark';
+  int get fontSize => _prefs.getInt('font') ?? 15;
+  bool get autosave => _prefs.getBool('autosave') ?? true;
+  bool get confirmDelete => true;
+
+  Future<void> setTheme(String value) async {
+    await _prefs.setString('theme', value);
+    notifyListeners();
+  }
+
+  Future<void> setFontSize(int value) async {
+    await _prefs.setInt('font', value.clamp(11, 24).toInt());
+    notifyListeners();
+  }
+
+  Future<void> setAutosave(bool value) async {
+    await _prefs.setBool('autosave', value);
+    notifyListeners();
+  }
+
+  Map<String, dynamic> getSession() {
+    try {
+      final json = jsonDecode(_prefs.getString('session') ?? '{}') as Map;
+      return {
+        'tabs': (json['tabs'] as List? ?? const [])
+            .whereType<Map>()
+            .map(Map<String, dynamic>.from)
+            .toList(),
+        'selected': json['selected'] as int? ?? 0,
+      };
+    } catch (_) {
+      return {'tabs': <Map<String, dynamic>>[], 'selected': 0};
+    }
+  }
+
+  Future<void> saveSession(List<Map<String, String>> tabs, int selected) async {
+    const maxSnapshotChars = 1800000;
+    var remaining = maxSnapshotChars;
+    final compact = <Map<String, String>>[];
+    for (final tab in tabs) {
+      final text = tab['text'] ?? '';
+      final saved = tab['savedText'] ?? '';
+      final cost = text.length + saved.length;
+      if (cost > remaining) {
+        compact.add({'uri': tab['uri']!, 'name': tab['name']!});
+      } else {
+        compact.add(tab);
+        remaining -= cost;
+      }
+    }
+    await _prefs.setString(
+        'session',
+        jsonEncode({
+          'tabs': compact,
+          'selected': tabs.isEmpty ? 0 : selected.clamp(0, tabs.length - 1),
+        }));
+  }
+
+  List<Map<String, dynamic>> getRecentFolders() {
+    try {
+      final list =
+          jsonDecode(_prefs.getString('recent_folders') ?? '[]') as List;
+      return list.whereType<Map>().map(Map<String, dynamic>.from).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> addRecentFolder(String uri, String name) async {
+    final list = getRecentFolders()..removeWhere((item) => item['uri'] == uri);
+    list.insert(0, {
+      'uri': uri,
+      'name': name,
+      'time': DateTime.now().millisecondsSinceEpoch
+    });
+    if (list.length > 8) list.removeRange(8, list.length);
+    await _prefs.setString('recent_folders', jsonEncode(list));
+  }
+
+  Future<void> removeRecentFolder(String uri) async {
+    final list = getRecentFolders()..removeWhere((item) => item['uri'] == uri);
+    await _prefs.setString('recent_folders', jsonEncode(list));
+  }
+}

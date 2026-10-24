@@ -1,0 +1,33 @@
+# Flutter and Dart generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+
+# Local Android SDK, emulator and Gradle state
+.android-sdk/
+.android-avd/
+android/local.properties
+android/.gradle/
+android/.kotlin/
+
+# Signing credentials and release binaries
+android/key.properties
+**/*.jks
+**/*.keystore
+*.apk
+*.aab
+
+# Local secrets, editor state and diagnostic output
+.env
+.env.*
+.idea/
+.vscode/
+*.iml
+*.log
+analyze_*.txt
+
+# OS metadata
+.DS_Store
+Thumbs.db
