@@ -116,8 +116,22 @@ class EditorPageState extends State<EditorPage> {
   String? _findStatus;
 
   @override
+  void initState() {
+    super.initState();
+    widget.settings.addListener(_onSettingsChanged);
+  }
+
+  void _onSettingsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void didUpdateWidget(covariant EditorPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.settings != widget.settings) {
+      oldWidget.settings.removeListener(_onSettingsChanged);
+      widget.settings.addListener(_onSettingsChanged);
+    }
     if (oldWidget.selectedIndex != widget.selectedIndex) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scrollController.hasClients) _scrollController.jumpTo(0);
@@ -132,6 +146,7 @@ class EditorPageState extends State<EditorPage> {
 
   @override
   void dispose() {
+    widget.settings.removeListener(_onSettingsChanged);
     _autosaveTimer?.cancel();
     for (final controller in _controllers.values) {
       controller.dispose();
@@ -426,7 +441,7 @@ class EditorPageState extends State<EditorPage> {
       ),
       body: Column(children: [
         SizedBox(
-          height: 44,
+          height: 52,
           child: Row(children: [
             Expanded(
               child: ListView.builder(
@@ -440,8 +455,8 @@ class EditorPageState extends State<EditorPage> {
                     onDoubleTap: () => _startRename(index),
                     onLongPress: () => _startRename(index),
                     child: Container(
-                      margin: const EdgeInsets.fromLTRB(5, 5, 2, 5),
-                      padding: const EdgeInsets.only(left: 10, right: 4),
+                      margin: const EdgeInsets.fromLTRB(6, 6, 3, 6),
+                      padding: const EdgeInsets.only(left: 12, right: 5),
                       decoration: BoxDecoration(
                         color: active ? palette.card : palette.bgSecondary,
                         border: Border.all(
@@ -451,13 +466,13 @@ class EditorPageState extends State<EditorPage> {
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         if (_renaming == index)
                           SizedBox(
-                            width: 100,
+                            width: 112,
                             child: TextField(
                               controller: _renameController,
                               autofocus: true,
                               onSubmitted: (_) => _finishRename(index),
                               style: TextStyle(
-                                  color: palette.textPrimary, fontSize: 12),
+                                  color: palette.textPrimary, fontSize: 13),
                               decoration: const InputDecoration(
                                   isDense: true,
                                   border: InputBorder.none,
@@ -472,7 +487,7 @@ class EditorPageState extends State<EditorPage> {
                                   color: active
                                       ? palette.accent
                                       : palette.textSecondary,
-                                  fontSize: 12)),
+                                  fontSize: 13)),
                         if (_renaming == index)
                           IconButton(
                             tooltip: 'Finish rename',
@@ -484,7 +499,8 @@ class EditorPageState extends State<EditorPage> {
                             tooltip: 'Close tab',
                             visualDensity: VisualDensity.compact,
                             onPressed: () => widget.onCloseTab(index),
-                            icon: const Icon(Icons.close, size: 15)),
+                            icon: Icon(Icons.close,
+                                color: palette.textSecondary, size: 18)),
                       ]),
                     ),
                   );
@@ -494,7 +510,7 @@ class EditorPageState extends State<EditorPage> {
             IconButton(
                 tooltip: 'New blank tab',
                 onPressed: widget.onNewBlank,
-                icon: const Icon(Icons.add)),
+                icon: Icon(Icons.add, color: palette.textPrimary)),
           ]),
         ),
         if (_findOpen) _buildFind(palette),
@@ -565,7 +581,7 @@ class EditorPageState extends State<EditorPage> {
                 ),
         ),
         Container(
-          height: 28,
+          height: 34,
           decoration: BoxDecoration(
             color: palette.bgSecondary,
             border: Border(top: BorderSide(color: palette.border)),
@@ -678,14 +694,14 @@ class EditorPageState extends State<EditorPage> {
                 ? null
                 : () => _insertShortcut(value, closing: closing),
             style: TextButton.styleFrom(
-              minimumSize: const Size(28, 24),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              minimumSize: const Size(32, 28),
+              padding: const EdgeInsets.symmetric(horizontal: 5),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              visualDensity: VisualDensity.compact,
+              visualDensity: VisualDensity.standard,
             ),
             child: Text(
               label,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
             ),
           ));
 }

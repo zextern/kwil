@@ -82,7 +82,9 @@ class AppTheme {
         backgroundColor: palette.bgSecondary,
         foregroundColor: palette.textPrimary,
         elevation: 0,
+        toolbarHeight: 64,
       ),
+      iconTheme: const IconThemeData(size: 27),
       cardColor: palette.card,
       dividerColor: palette.border,
       textTheme: base.textTheme.apply(

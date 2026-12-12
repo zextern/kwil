@@ -18,8 +18,7 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
-  static const _documentChannel =
-      MethodChannel('app.kwil.flutter/documents');
+  static const _documentChannel = MethodChannel('app.kwil.flutter/documents');
   static const _maxTabs = 10;
   int _screen = 0;
   int _selected = 0;
@@ -90,8 +89,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
             name: name,
             text: text,
             savedText: savedText ?? text,
-            readOnly: item['readOnly'] == true ||
-                item['readOnly'] == 'true',
+            readOnly: item['readOnly'] == true || item['readOnly'] == 'true',
           );
         } else if (uri.startsWith('blank://')) {
           file = OpenFile(uri: uri, name: name, text: '');
@@ -107,11 +105,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
             uri: uri,
             name: item['name'] as String? ?? '',
             text: item['text'] as String? ?? '',
-            savedText: item['savedText'] as String? ??
-                item['text'] as String? ??
-                '',
-            readOnly: item['readOnly'] == true ||
-                item['readOnly'] == 'true',
+            savedText:
+                item['savedText'] as String? ?? item['text'] as String? ?? '',
+            readOnly: item['readOnly'] == true || item['readOnly'] == 'true',
           ));
         }
       }
@@ -325,7 +321,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
           ? null
           : NavigationBar(
-              height: 64,
+              height: 72,
               selectedIndex: _screen,
               onDestinationSelected: (i) => setState(() => _screen = i),
               destinations: const [

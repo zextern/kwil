@@ -51,8 +51,9 @@ android {
         release {
             if (signingPropertiesFile.exists()) signingConfig signingConfigs.release
             else throw new GradleException("Release builds require android/key.properties and the configured upload keystore.")
-            minifyEnabled false
-            shrinkResources false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
             applicationIdSuffix ".debug"

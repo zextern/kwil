@@ -3,11 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsService extends ChangeNotifier {
-  SettingsService(this._prefs);
+  SettingsService(this._prefs) : _fontSize = _prefs.getInt('font') ?? 15;
   final SharedPreferences _prefs;
+  int _fontSize;
 
   String get theme => _prefs.getString('theme') ?? 'kwil_dark';
-  int get fontSize => _prefs.getInt('font') ?? 15;
+  int get fontSize => _fontSize;
   bool get autosave => _prefs.getBool('autosave') ?? true;
   bool get confirmDelete => true;
 
@@ -17,8 +18,12 @@ class SettingsService extends ChangeNotifier {
   }
 
   Future<void> setFontSize(int value) async {
-    await _prefs.setInt('font', value.clamp(11, 24).toInt());
+    final next = value.clamp(11, 24).toInt();
+    if (_fontSize == next) return;
+    // Update the editor immediately while the preference is written locally.
+    _fontSize = next;
     notifyListeners();
+    await _prefs.setInt('font', next);
   }
 
   Future<void> setAutosave(bool value) async {

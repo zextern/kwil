@@ -8,6 +8,7 @@ build/
 # Local Android SDK, emulator and Gradle state
 .android-sdk/
 .android-avd/
+.android-user/
 android/local.properties
 android/.gradle/
 android/.kotlin/

@@ -52,7 +52,32 @@ class _KwilAppState extends State<KwilApp> {
       title: 'Kwil',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.buildMaterialTheme(palette),
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: _ScaledTextScaler(media.textScaler, 1.1),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: MainShell(settings: widget.settings),
     );
   }
+}
+
+class _ScaledTextScaler extends TextScaler {
+  const _ScaledTextScaler(this.platformScaler, this.factor);
+
+  final TextScaler platformScaler;
+  final double factor;
+
+  @override
+  double scale(double fontSize) => platformScaler.scale(fontSize * factor);
+
+  @override
+  double get textScaleFactor => platformScaler.textScaleFactor * factor;
+
+  @override
+  int compareTo(TextScaler other) => scale(14).compareTo(other.scale(14));
 }
