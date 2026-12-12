@@ -22,9 +22,9 @@ There are no backend calls or network dependencies. Android Save To uses the sys
 
 ## Play Store and support links
 
-- Privacy policy: <https://raw.githubusercontent.com/Tomgit473/kwil/main/docs/privacy-policy.html>
-- Project website: <https://github.com/Tomgit473/kwil>
-- Support and privacy enquiries: <https://github.com/Tomgit473/kwil/issues>
+- Privacy policy: <https://zextern.github.io/kwil/>
+- Project website: <https://github.com/zextern/kwil>
+- Support and privacy enquiries: <https://github.com/zextern/kwil/issues>
 
 See [PLAY_STORE.md](PLAY_STORE.md) for the Play Console URLs and fields. The support email must be supplied by the developer in Play Console; it is intentionally not published in this repository.
 

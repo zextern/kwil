@@ -28,7 +28,7 @@ Kwil does not knowingly collect personal information from children or other user
 
 ## Contact
 
-For privacy questions, contact the developer through the [Kwil GitHub support page](https://github.com/Tomgit473/kwil/issues). Please do not post private file contents or other sensitive information in a public issue.
+For privacy questions, contact the developer through the [Kwil GitHub support page](https://github.com/zextern/kwil/issues). Please do not post private file contents or other sensitive information in a public issue.
 
 This policy may be updated when the app's data practices change. The latest version will be published at the privacy-policy URL listed on Kwil's Google Play page.
 

@@ -4,9 +4,9 @@ Use these public URLs after the repository is published:
 
 | Play Console field | Value | Required? |
 | --- | --- | --- |
-| Privacy policy | <https://tomgit473.github.io/kwil/> | Required for the Play Console policy declaration |
-| App website | <https://github.com/Tomgit473/kwil> | Optional, recommended |
-| Support website | <https://github.com/Tomgit473/kwil/issues> | Optional, recommended |
+| Privacy policy | <https://zextern.github.io/kwil/> | Required for the Play Console policy declaration |
+| App website | <https://github.com/zextern/kwil> | Optional, recommended |
+| Support website | <https://github.com/zextern/kwil/issues> | Optional, recommended |
 
 The app's support email is required for the store listing. Enter an email address you control in Play Console; it is not included in this public source repository.
 
