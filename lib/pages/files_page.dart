@@ -196,6 +196,7 @@ class _FilesPageState extends State<FilesPage> {
 
   Widget _buildRecentFolders(KwilPalette p) {
     final folders = widget.settings.getRecentFolders();
+    final files = widget.settings.getRecentFiles();
     return ListView(padding: const EdgeInsets.all(18), children: [
       FilledButton.icon(
         onPressed: () => _pickNewFolder(p),
@@ -203,9 +204,31 @@ class _FilesPageState extends State<FilesPage> {
         label: const Text('Choose folder'),
       ),
       const SizedBox(height: 22),
+      if (files.isNotEmpty) ...[
+        Text('Recent files', style: TextStyle(color: p.textSecondary)),
+        const SizedBox(height: 8),
+        for (final file in files)
+          ListTile(
+            leading: const Icon(Icons.description_outlined),
+            title: Text(file['name'] as String? ?? 'File'),
+            subtitle: Text(file['uri'] as String? ?? '',
+                maxLines: 1, overflow: TextOverflow.ellipsis),
+            onTap: () => _openRecentFile(file),
+            trailing: IconButton(
+              tooltip: 'Remove from recent',
+              icon: const Icon(Icons.close, size: 18),
+              onPressed: () => widget.settings
+                  .removeRecentFile(file['uri'] as String)
+                  .then((_) {
+                if (mounted) setState(() {});
+              }),
+            ),
+          ),
+        const SizedBox(height: 16),
+      ],
       Text('Recent folders', style: TextStyle(color: p.textSecondary)),
       const SizedBox(height: 8),
-      if (folders.isEmpty)
+      if (folders.isEmpty && files.isEmpty)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 24),
           child: Center(child: Text('Choose a folder to browse files.')),
@@ -238,6 +261,17 @@ class _FilesPageState extends State<FilesPage> {
           ),
         ),
     ]);
+  }
+
+  Future<void> _openRecentFile(Map<String, dynamic> recent) async {
+    final uri = recent['uri'] as String?;
+    final name = recent['name'] as String?;
+    if (uri == null || name == null) return;
+    try {
+      widget.onOpenFile(await FileService.readFile(uri, name));
+    } catch (error) {
+      if (mounted) _showError('Could not reopen this file: $error');
+    }
   }
 
   Widget _buildEntry(FsEntry entry, KwilPalette p) {

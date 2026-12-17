@@ -14,7 +14,7 @@ The app's support email is required for the store listing. Enter an email addres
 
 - Store/app name: Kwil
 - Android application ID: `app.kwil.flutter`
-- Current version: `1.0.5` (version code `6`)
+- Current version: `1.0.6` (version code `7`)
 
 ## Store graphics
 
@@ -23,3 +23,16 @@ The app's support email is required for the store listing. Enter an email addres
 - Phone screenshots: `store-assets/screenshots/`
 
 Check the final release bundle and its included dependencies before submitting Play Console declarations. The privacy and Data safety answers must match the exact bundle being submitted.
+
+## Update 1.0.6
+
+Upload the signed `build/app/outputs/bundle/release/app-release.aab` to a new release on the existing production track. Confirm version code 7 is higher than all codes already uploaded to Play Console. Publish the updated `docs/index.html` to GitHub Pages before submitting the release.
+
+Release notes for en-GB
+
+```text
+Added recent files and folders to the Files screen.
+Open a file’s folder in Termux with optional setup and permission guidance.
+```
+
+The optional Termux action sends the selected shared-storage folder path to Termux after confirmation. Review the Data safety and privacy declarations for this behaviour and any changes to dependencies. The app stores recent references and session content locally.

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/models.dart';
 import '../services/file_service.dart';
 import '../services/settings_service.dart';
@@ -437,6 +438,56 @@ class EditorPageState extends State<EditorPage> {
                   : () => saveTab(widget.selectedIndex,
                       saveAs: true, showFeedback: true),
               icon: const Icon(Icons.save_as_outlined)),
+          IconButton(
+            tooltip: 'Open file folder in Termux',
+            onPressed: file == null || file.uri.startsWith('blank://')
+                ? null
+                : () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        title: const Text('Termux setup and access'),
+                        content: ConstrainedBox(
+                          constraints: BoxConstraints(maxHeight: 360),
+                          child: SingleChildScrollView(
+                            child: const Text(
+                              'Before using this feature:\n\n'
+                              '1. In Termux, set allow-external-apps=true in ~/.termux/termux.properties, then restart Termux.\n\n'
+                              '2. In Android Settings, grant Kwil “Run commands in Termux environment”.\n\n'
+                              '3. For shared-storage files, allow Termux storage access. If needed, run termux-setup-storage in Termux.\n\n'
+                              'Only if you tap Open in Termux, Kwil sends the folder path and asks Termux to start a bash shell there. This permission can run commands in Termux; Kwil does not send file contents or run the file.',
+                            ),
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.pop(dialogContext, false),
+                            child: const Text('Cancel'),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(dialogContext, true),
+                            child: const Text('Open in Termux'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirmed != true || !mounted) return;
+                    try {
+                      await FileService.openFolderInTermux(file.uri);
+                    } on PlatformException catch (error) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(error.message ??
+                              'Could not open this file folder in Termux.'),
+                          duration: const Duration(seconds: 7),
+                        ),
+                      );
+                    }
+                  },
+            icon: const Icon(Icons.terminal),
+          ),
         ],
       ),
       body: Column(children: [

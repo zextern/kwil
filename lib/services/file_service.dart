@@ -6,8 +6,14 @@ import '../models/models.dart';
 
 /// Handles local filesystem operations — open/read/write/create/delete/list.
 class FileService {
-  static const _documentChannel =
-      MethodChannel('app.kwil.flutter/documents');
+  static const _documentChannel = MethodChannel('app.kwil.flutter/documents');
+
+  static Future<void> openFolderInTermux(String uri) async {
+    await _documentChannel.invokeMethod<void>('openFolderInTermux', {
+      'uri': uri,
+    });
+  }
+
   static const int maxFileBytes = 2 * 1024 * 1024; // 2 MB
   static const supportedExtensions = <String>{
     'txt',

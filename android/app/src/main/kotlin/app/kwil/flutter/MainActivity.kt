@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.content.pm.PackageManager
+import java.io.File
 import android.provider.DocumentsContract
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.android.FlutterActivity
@@ -33,6 +35,14 @@ class MainActivity : FlutterActivity() {
                         val uri = pendingOpenUri
                         pendingOpenUri = null
                         result.success(uri?.let(::openFilePayload))
+                    }
+                    "openFolderInTermux" -> {
+                        try {
+                            openFolderInTermux(call.argument<String>("uri")!!)
+                            result.success(null)
+                        } catch (error: Exception) {
+                            result.error("termux_failed", error.message, null)
+                        }
                     }
                     "createDocument" -> {
                         if (createDocumentResult != null) {
@@ -181,6 +191,89 @@ class MainActivity : FlutterActivity() {
                 }
             }
         return "Blank"
+    }
+
+    private fun openFolderInTermux(source: String) {
+        try {
+            packageManager.getPackageInfo("com.termux", 0)
+        } catch (_: PackageManager.NameNotFoundException) {
+            throw IllegalStateException("Install Termux to use this option.")
+        }
+        if (checkSelfPermission("com.termux.permission.RUN_COMMAND") != PackageManager.PERMISSION_GRANTED) {
+            throw SecurityException(
+                "Grant Kwil the Termux ‘Run commands in Termux environment’ permission in Android Settings. Also enable allow-external-apps in Termux."
+            )
+        }
+
+        val workingDirectory = resolveSharedStorageParent(source)
+        val command = Intent("com.termux.RUN_COMMAND").apply {
+            setClassName("com.termux", "com.termux.app.RunCommandService")
+            putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/bash")
+            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-l"))
+            putExtra("com.termux.RUN_COMMAND_WORKDIR", workingDirectory)
+            putExtra("com.termux.RUN_COMMAND_BACKGROUND", false)
+            putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
+        }
+        try {
+            startService(command)
+        } catch (error: SecurityException) {
+            throw SecurityException(
+                "Termux blocked the request. Grant Kwil the Run commands permission and enable allow-external-apps in Termux settings. For shared storage, grant Termux storage access."
+            )
+        }
+    }
+
+    private fun resolveSharedStorageParent(source: String): String {
+        val uri = Uri.parse(source)
+        val sourcePath = when (uri.scheme) {
+            "content" -> {
+                if (!DocumentsContract.isDocumentUri(this, uri)) {
+                    throw IllegalArgumentException(
+                        "This file provider does not expose a shared-storage path Termux can open."
+                    )
+                }
+                val documentId = DocumentsContract.getDocumentId(uri)
+                val separator = documentId.indexOf(':')
+                if (separator <= 0) {
+                    throw IllegalArgumentException(
+                        "This file is not in shared storage that Termux can access."
+                    )
+                }
+                val volume = documentId.substring(0, separator)
+                val relative = documentId.substring(separator + 1)
+                if (relative.isBlank() || relative.split('/').any { it == ".." } ||
+                    (volume != "primary" && !volume.matches(Regex("[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}")))) {
+                    throw IllegalArgumentException("Invalid shared-storage file path.")
+                }
+                val root = if (volume.equals("primary", ignoreCase = true)) {
+                    File("/storage/emulated/0")
+                } else {
+                    File("/storage", volume)
+                }
+                File(root, relative).path
+            }
+            "file" -> uri.path
+            null -> source
+            else -> null
+        } ?: throw IllegalArgumentException(
+            "This file is not in shared storage that Termux can access."
+        )
+
+        val canonical = File(sourcePath).canonicalFile
+        val storageRoots = mutableListOf(File("/storage/emulated/0").canonicalFile)
+        File("/storage").listFiles()?.filter {
+            it.name.matches(Regex("[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}"))
+        }?.mapTo(storageRoots) { it.canonicalFile }
+        if (storageRoots.none { root ->
+                canonical.path.startsWith(root.path.trimEnd('/') + "/")
+            }) {
+            throw IllegalArgumentException(
+                "Only files in Android shared storage can be opened in Termux."
+            )
+        }
+        val parent = canonical.parentFile
+            ?: throw IllegalArgumentException("Could not resolve the file's folder.")
+        return parent.path
     }
 
     private fun listDocuments(treeUriString: String): List<Map<String, Any>> {

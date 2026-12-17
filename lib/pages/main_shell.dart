@@ -158,6 +158,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   void _openFile(OpenFile file) {
+    if (!file.uri.startsWith('blank://')) {
+      unawaited(widget.settings.addRecentFile(file.uri, file.name));
+    }
     final existing = _tabs.indexWhere((tab) => tab.uri == file.uri);
     if (existing >= 0) {
       setState(() {

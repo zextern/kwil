@@ -1,6 +1,6 @@
 # Kwil Privacy Policy
 
-**Last updated: October 24, 2026**
+**Last updated: December 16, 2026**
 
 Kwil (`app.kwil.flutter`) is an offline text editor. It does not create accounts, display advertising, use analytics, or send information to Kwil servers.
 
@@ -8,7 +8,7 @@ Kwil (`app.kwil.flutter`) is an offline text editor. It does not create accounts
 
 When you use the editor, Kwil accesses files and folders that you choose through Android's system document and folder pickers. The text editor may contain any information you choose to open or type, including personal information. Kwil processes this content locally and does not transmit it to Kwil or another service.
 
-Kwil stores preferences, recent folder references, and open-tab session data in the app's private storage so it can restore your session. Session data can include text from open files, including unsaved edits. Android's app sandbox protects this private storage; Kwil does not provide separate encryption for these local files.
+Kwil stores preferences, recent file and folder references, and open-tab session data in the app's private storage so it can restore your session. Session data can include text from open files, including unsaved edits. Android's app sandbox protects this private storage; Kwil does not provide separate encryption for these local files.
 
 ## Files and permissions
 
@@ -16,7 +16,7 @@ Kwil accesses files and folders you select through Android's system document and
 
 ## Sharing and retention
 
-Kwil has no backend and does not share user content with third parties. Closing a tab removes its content from Kwil's saved session snapshot. Other local preferences and recent-folder references remain in app storage until you clear Kwil's app data or uninstall the app. Files saved to other locations are not removed when you close a tab or uninstall Kwil.
+Kwil has no backend and does not upload user content. If you choose **Open file folder in Termux**, Kwil sends the selected file's shared-storage folder path to the Termux app on your device so Termux can open a shell in that folder; Kwil does not send the file's text. This optional feature requires Termux's command permission and the app asks for confirmation before each handoff. Closing a tab removes its content from Kwil's saved session snapshot. Other local preferences and recent file/folder references remain in app storage until you clear Kwil's app data or uninstall the app. Files saved to other locations are not removed when you close a tab or uninstall Kwil.
 
 ## Security
 

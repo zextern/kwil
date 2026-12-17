@@ -94,4 +94,25 @@ class SettingsService extends ChangeNotifier {
     final list = getRecentFolders()..removeWhere((item) => item['uri'] == uri);
     await _prefs.setString('recent_folders', jsonEncode(list));
   }
+
+  List<Map<String, dynamic>> getRecentFiles() {
+    try {
+      final list = jsonDecode(_prefs.getString('recent_files') ?? '[]') as List;
+      return list.whereType<Map>().map(Map<String, dynamic>.from).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> addRecentFile(String uri, String name) async {
+    final list = getRecentFiles()..removeWhere((item) => item['uri'] == uri);
+    list.insert(0, {'uri': uri, 'name': name});
+    if (list.length > 8) list.removeRange(8, list.length);
+    await _prefs.setString('recent_files', jsonEncode(list));
+  }
+
+  Future<void> removeRecentFile(String uri) async {
+    final list = getRecentFiles()..removeWhere((item) => item['uri'] == uri);
+    await _prefs.setString('recent_files', jsonEncode(list));
+  }
 }

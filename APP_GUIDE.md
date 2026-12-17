@@ -28,7 +28,7 @@ The editor uses Flutter's standard multiline `TextField` with one `TextEditingCo
 
 ## File and folder operations
 
-The **Files** screen starts with a folder picker and up to eight recent folders. Selecting a folder loads its direct children, with folders first and names sorted case-insensitively. Tap folders to navigate. Use the top folder button to choose a different root; refresh reloads the current listing.
+The **Files** screen starts with a folder picker, up to eight recent folders, and up to eight recent files. Selecting a folder loads its direct children, with folders first and names sorted case-insensitively. Tap folders to navigate. Use the top folder button to choose a different root; refresh reloads the current listing.
 
 With a folder open, the plus button creates an empty file or a directory. Long-press an entry for **Open**, **Rename**, or **Delete** (Open applies to files). Delete always asks for confirmation. The list shows folders and only supported file formats. Files are opened as text; binary data and files larger than 2 MiB are rejected.
 
@@ -63,6 +63,8 @@ Preferences, recent-folder paths, and open-tab session snapshots are stored loca
 The app makes no HTTP requests and declares no Internet permission. Source files are not uploaded. File contents reside in active editor controllers and in the local session snapshot until their tabs are closed. File reads are limited to 2 MiB each and the app refuses data that looks binary. Android automatic backup is disabled for the app's private preferences and session data.
 
 Android file access uses SAF-granted URIs from the platform picker. Save To accesses the chosen document through its system document provider URI; Kwil does not declare storage or Internet permissions.
+
+Files in shared Android storage have an optional **Open file folder in Termux** toolbar action. Before each handoff, Kwil explains setup and asks for confirmation. Users must enable `allow-external-apps=true` in `~/.termux/termux.properties`, grant Kwil Android's **Run commands in Termux environment** permission, and allow Termux shared-storage access when needed (`termux-setup-storage`). Kwil then sends the folder path and asks Termux to start a bash shell there; it does not send file contents or run a command from the file. The permission can run commands in Termux, so users should grant it only if they trust Kwil. Files in app-private storage or providers that do not expose a shared-storage path cannot be handed off.
 
 ## Project structure
 

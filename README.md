@@ -11,6 +11,7 @@ Kwil is an offline Flutter text/code editor for Android. It keeps the app focuse
 - Browse folders, create files/folders, rename items, and delete with confirmation.
 - Basic literal find and replace-all.
 - Editor shortcut row for paired brackets, quotes, and common code symbols.
+- Recent files and folders, with an optional handoff to open a shared-storage file's folder in Termux.
 - Three themes (Dark, Nord, Light), font size, and autosave.
 - Maximum of ten open tabs. File reads are limited to 2 MiB per file.
 
