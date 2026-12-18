@@ -1,9 +1,5 @@
 # Kwil
 
-![Kwil — A focused offline text editor](assets/kwil_feature_graphic.png)
-
-**[Get Kwil on Google Play](https://play.google.com/store/apps/details?id=app.kwil.flutter)** · [Explore features and screenshots](https://zextern.github.io/kwil/kwil.html)
-
 Kwil is an offline Flutter text/code editor for Android. It keeps the app focused on opening and editing local text files, managing a folder, and a few basic preferences.
 
 ## Features
